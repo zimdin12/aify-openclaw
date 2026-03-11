@@ -28,8 +28,10 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | g
     && apt-get update && apt-get install -y gh \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Create non-root user
-RUN useradd -m -s /bin/bash openclaw
+# Create non-root user with UID 1000
+# Ubuntu 24.04 has a default 'ubuntu' user at UID 1000 — remove it first
+RUN userdel -r ubuntu 2>/dev/null || true && \
+    useradd -u 1000 -m -s /bin/bash openclaw
 
 # Create directories
 RUN mkdir -p /home/openclaw/app \

@@ -97,7 +97,7 @@ class ServiceConfig:
         compose_name = os.getenv("COMPOSE_PROJECT_NAME", config.custom.get("compose_project_name", "openclaw"))
         config.custom["compose_project_name"] = compose_name
         if "network_name" not in config.custom:
-            config.custom["network_name"] = "agentify-network"
+            config.custom["network_name"] = "aify-network"
 
         return config
 

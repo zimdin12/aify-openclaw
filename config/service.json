@@ -65,7 +65,7 @@
 
   "custom": {
     "compose_project_name": "openclaw",
-    "network_name": "agentify-network",
+    "network_name": "aify-network",
     "external_dependencies": {
       "llamacpp-router": "http://llamacpp-router-service:11434/health",
       "openmemory": "http://openmemory-api:8765/docs"

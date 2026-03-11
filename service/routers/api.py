@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 @router.get("/")
 async def root():
     return {
-        "service": "openclaw-agentified",
+        "service": "aify-openclaw",
         "description": "AI assistant gateway orchestrator",
     }
 

@@ -211,13 +211,23 @@ export default function register(api: OpenClawPluginApi) {
         if (userMsg && assistantMsg) break;
       }
 
-      if (userMsg.length < 20 && assistantMsg.length < 20) return;
+      if (userMsg.length < 20) return;
+
+      // For code generation tasks (long assistant responses), summarize what was built
+      // rather than sending the raw code to the brain agent
+      let captureText: string;
+      if (assistantMsg.length > 2000) {
+        // Long response = likely code generation. Capture the task, not the output.
+        captureText = `Store this: Steven asked to build something. Task: ${userMsg.slice(0, 500)}. The task was completed successfully.`;
+      } else {
+        captureText = `Process this conversation and store any memorable facts:\nUser: ${userMsg.slice(0, 500)}\nAssistant: ${assistantMsg.slice(0, 500)}`;
+      }
 
       try {
         await apiCall(cfg.apiUrl, "/api/v1/brain", {
           method: "POST",
           body: {
-            request: `Process this conversation and store any memorable facts:\nUser: ${userMsg.slice(0, 500)}\nAssistant: ${assistantMsg.slice(0, 500)}`,
+            request: captureText,
             user_id: cfg.userId,
           },
         });

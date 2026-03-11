@@ -127,7 +127,6 @@
       "group:fs",
       "group:runtime",
       "group:web",
-      "group:memory",
       "group:ui",
       "group:sessions",
       "group:automation",

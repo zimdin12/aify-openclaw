@@ -1,8 +1,8 @@
 # =============================================================================
-# openclaw-agentified — AI Assistant Gateway Orchestrator
+# aify-openclaw — AI Assistant Gateway Orchestrator
 # =============================================================================
 # Manages the OpenClaw Node.js gateway as a sub-container.
-# Depends on llamacpp-router and openmemory on shared agentify-network.
+# Depends on llamacpp-router and openmemory on shared aify-network.
 #
 # Start order: llamacpp-router → openmemory → openclaw
 
@@ -36,7 +36,7 @@ services:
           cpus: "${CPU_LIMIT:-1}"
           memory: ${MEMORY_LIMIT:-1g}
     networks:
-      - agentify-network
+      - aify-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:${SERVICE_PORT:-8900}/health"]
       interval: 30s
@@ -49,6 +49,6 @@ volumes:
     name: ${DATA_VOLUME_NAME:-openclaw-data}
 
 networks:
-  agentify-network:
-    name: agentify-network
+  aify-network:
+    name: aify-network
     external: true

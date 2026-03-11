@@ -1,5 +1,5 @@
 """
-OpenClaw Agentified — Main FastAPI Application
+Aify OpenClaw — Main FastAPI Application
 
 Orchestrator that manages the OpenClaw Node.js gateway as a sub-container.
 Provides health/status endpoints and container management.
@@ -73,7 +73,7 @@ def _sync_openclaw_config(config):
         # Use busybox to copy files into the volume
         container = client.containers.run(
             "busybox:latest",
-            command="sleep 5",
+            command="sleep 30",
             volumes={volume_name: {"bind": "/config", "mode": "rw"}},
             remove=False,
             detach=True,
@@ -84,7 +84,7 @@ def _sync_openclaw_config(config):
         container.exec_run("sh -c 'find /config -type d -exec chmod 755 {} + && find /config -type f -exec chmod 644 {} +'")
         # Set ownership to UID 1000 (openclaw user in gateway container)
         container.exec_run("chown -R 1000:1000 /config")
-        container.stop()
+        container.stop(timeout=2)
         container.remove(force=True)
         logger.info(f"Synced {len(files)} config files to volume '{volume_name}'")
     except Exception as e:
