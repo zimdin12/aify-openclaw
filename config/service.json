@@ -1,0 +1,74 @@
+{
+  "name": "openclaw",
+  "version": "1.0.0",
+  "description": "AI assistant gateway with managed sub-containers",
+
+  "mcp_enabled": false,
+
+  "containers": {
+    "defaults": {
+      "internal_port": 8080,
+      "idle_timeout_seconds": 0,
+      "startup_timeout_seconds": 300,
+      "auto_start": true,
+      "health_check": {
+        "endpoint": "/health",
+        "interval_seconds": 30,
+        "timeout_seconds": 10,
+        "retries": 5
+      },
+      "resources": {
+        "cpu_limit": "4",
+        "memory_limit": "8g"
+      }
+    },
+
+    "definitions": {
+      "gateway": {
+        "_comment": "OpenClaw Node.js gateway — AI assistant with WebSocket, Control UI, plugin system",
+        "image": "openclaw-gateway:latest",
+        "internal_port": 3000,
+        "startup_timeout_seconds": 120,
+        "health_check": {
+          "endpoint": "/",
+          "interval_seconds": 30,
+          "timeout_seconds": 10,
+          "retries": 5
+        },
+        "environment": {
+          "NODE_ENV": "production",
+          "OPENCLAW_GATEWAY_PASSWORD": "secret",
+          "TZ": "Europe/Tallinn"
+        },
+        "volumes": {
+          "openclaw_openclaw-app": "/home/openclaw/app",
+          "openclaw-config-vol": "/home/openclaw/.openclaw",
+          "openclaw_openclaw-data": "/home/openclaw/.local/share/openclaw",
+          "openclaw_openclaw-projects": "/home/openclaw/projects"
+        },
+        "extra_hosts": {
+          "host.docker.internal": "host-gateway"
+        },
+        "tty": false,
+        "stdin_open": false,
+        "ports": {
+          "3000": 3000
+        },
+        "resources": {
+          "cpu_limit": "4",
+          "memory_limit": "8g"
+        },
+        "group": "gateway"
+      }
+    }
+  },
+
+  "custom": {
+    "compose_project_name": "openclaw",
+    "network_name": "agentify-network",
+    "external_dependencies": {
+      "llamacpp-router": "http://llamacpp-router-service:11434/health",
+      "openmemory": "http://openmemory-api:8765/docs"
+    }
+  }
+}

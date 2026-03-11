@@ -1,0 +1,62 @@
+{
+  "id": "openmemory",
+  "name": "OpenMemory (mem0 Hybrid)",
+  "description": "Hybrid vector + graph memory via mem0 (OpenMemory API). Auto-recall injects relevant context before each turn. Auto-capture stores conversation insights after each turn. Manual tools for search, store, forget, and graph traversal.",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiUrl": {
+        "type": "string",
+        "default": "http://openmemory-mcp:8765"
+      },
+      "userId": {
+        "type": "string",
+        "default": "steven"
+      },
+      "autoRecall": {
+        "type": "boolean",
+        "default": true
+      },
+      "autoCapture": {
+        "type": "boolean",
+        "default": true
+      },
+      "maxRecallResults": {
+        "type": "number",
+        "default": 5
+      },
+      "debug": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": ["apiUrl", "userId"]
+  },
+  "uiHints": {
+    "apiUrl": {
+      "label": "OpenMemory API URL",
+      "placeholder": "http://openmemory-mcp:8765"
+    },
+    "userId": {
+      "label": "User ID",
+      "placeholder": "steven"
+    },
+    "autoRecall": {
+      "label": "Auto-Recall",
+      "help": "Automatically inject relevant memories into context before each agent turn"
+    },
+    "autoCapture": {
+      "label": "Auto-Capture",
+      "help": "Automatically capture conversation insights after each agent turn"
+    },
+    "maxRecallResults": {
+      "label": "Max Recall Results",
+      "help": "Maximum number of memories to inject during auto-recall"
+    },
+    "debug": {
+      "label": "Debug Mode",
+      "help": "Log detailed memory operations to console"
+    }
+  }
+}

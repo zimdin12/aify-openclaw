@@ -1,0 +1,54 @@
+# =============================================================================
+# openclaw-agentified — AI Assistant Gateway Orchestrator
+# =============================================================================
+# Manages the OpenClaw Node.js gateway as a sub-container.
+# Depends on llamacpp-router and openmemory on shared agentify-network.
+#
+# Start order: llamacpp-router → openmemory → openclaw
+
+services:
+  service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_PORT: ${SERVICE_PORT:-8900}
+    container_name: ${COMPOSE_PROJECT_NAME:-openclaw}-service
+    restart: ${RESTART_POLICY:-unless-stopped}
+    ports:
+      - "${SERVICE_PORT:-8900}:8900"
+      # Sub-container ports published directly via container manager:
+      # 3000 — OpenClaw gateway (WebSocket + Control UI)
+    volumes:
+      - ${DATA_VOLUME_NAME:-openclaw-data}:/data
+      - ./config:/app/config:ro
+      # OpenClaw config (mounted into sub-container via bind mount)
+      - ./openclaw-config:/data/openclaw-config:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    env_file:
+      - .env
+    environment:
+      - SERVICE_PORT=${SERVICE_PORT:-8900}
+      - DATA_DIR=/data
+    deploy:
+      resources:
+        limits:
+          cpus: "${CPU_LIMIT:-1}"
+          memory: ${MEMORY_LIMIT:-1g}
+    networks:
+      - agentify-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${SERVICE_PORT:-8900}/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  openclaw-data:
+    name: ${DATA_VOLUME_NAME:-openclaw-data}
+
+networks:
+  agentify-network:
+    name: agentify-network
+    external: true

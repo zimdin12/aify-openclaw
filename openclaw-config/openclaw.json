@@ -1,0 +1,231 @@
+{
+  "meta": {
+    "lastTouchedVersion": "2026.1.30",
+    "lastTouchedAt": "2026-02-04T11:40:58.410Z"
+  },
+  "env": {
+    "shellEnv": {
+      "enabled": true,
+      "timeoutMs": 10000
+    }
+  },
+  "logging": {
+    "consoleLevel": "debug",
+    "consoleStyle": "pretty",
+    "redactSensitive": "tools"
+  },
+  "update": {
+    "channel": "stable"
+  },
+  "models": {
+    "providers": {
+      "llama-local": {
+        "baseUrl": "http://llamacpp-router-service:11434/v1",
+        "apiKey": "sk-no-key-required",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "glm-4.7-flash",
+            "name": "GLM-4.7-Flash 30B MoE (via router)",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 65536,
+            "maxTokens": 16384
+          },
+          {
+            "id": "qwen3.5-35b-a3b",
+            "name": "Qwen3.5-35B-A3B MoE (via router)",
+            "reasoning": true,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 65536,
+            "maxTokens": 16384
+          },
+          {
+            "id": "qwen3-coder-next-48b",
+            "name": "Qwen3 Coder Next 48B-A3B (via router, partial GPU)",
+            "reasoning": true,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 32768,
+            "maxTokens": 16384
+          }
+        ]
+      },
+      "lmstudio": {
+        "baseUrl": "http://host.docker.internal:11434/v1",
+        "apiKey": "lm-studio",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "qwen/qwen3.5-35b-a3b",
+            "name": "Qwen 3.5 35B A3B (LM Studio fallback)",
+            "reasoning": true,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 131072,
+            "maxTokens": 16384
+          },
+          {
+            "id": "qwen/qwen3-coder-next",
+            "name": "Qwen3 Coder 30B",
+            "reasoning": true,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 131072,
+            "maxTokens": 16384
+          }
+        ]
+      }
+    }
+  },
+  "nodeHost": {
+    "browserProxy": {
+      "enabled": true
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "llama-local/glm-4.7-flash"
+      },
+      "workspace": "/home/openclaw/projects",
+            "maxConcurrent": 2,
+      "timeoutSeconds": 28800,
+      "subagents": {
+        "maxConcurrent": 8,
+        "runTimeoutSeconds": 3600
+      },
+      "compaction": {
+        "reserveTokensFloor": 20000,
+        "maxHistoryShare": 0.4
+      }
+    },
+    "list": [
+      {
+        "id": "coding",
+        "default": true,
+        "name": "Main Assistant",
+        "workspace": "/home/openclaw/projects",
+        "model": {
+          "primary": "llama-local/glm-4.7-flash"
+        }
+      },
+      {
+        "id": "main",
+        "name": "Coding Specialist",
+        "workspace": "/home/openclaw/projects",
+        "model": {
+          "primary": "llama-local/glm-4.7-flash"
+        }
+      }
+    ]
+  },
+  "tools": {
+    "allow": [
+      "group:fs",
+      "group:runtime",
+      "group:web",
+      "group:memory",
+      "group:ui",
+      "group:sessions",
+      "group:automation",
+      "*"
+    ],
+    "agentToAgent": {
+      "allow": [
+        "*"
+      ]
+    }
+  },
+  "media": {
+    "preserveFilenames": true
+  },
+  "messages": {
+    "ackReactionScope": "group-mentions"
+  },
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto",
+    "bash": true
+  },
+  "session": {
+    "scope": "per-sender",
+    "dmScope": "main"
+  },
+  "cron": {
+    "enabled": true
+  },
+  "hooks": {
+    "enabled": false
+  },
+  "web": {
+    "enabled": true
+  },
+  "gateway": {
+    "mode": "local",
+    "http": {
+      "endpoints": {
+        "chatCompletions": {
+          "enabled": true
+        }
+      }
+    },
+    "controlUi": {
+      "allowInsecureAuth": true,
+      "dangerouslyDisableDeviceAuth": true,
+      "dangerouslyAllowHostHeaderOriginFallback": true
+    }
+  },
+  "skills": {
+    "allowBundled": [],
+    "install": {
+      "nodeManager": "npm"
+    },
+    "entries": {
+      "dex": { "enabled": true },
+      "skill-creator": { "enabled": true },
+      "agent-browser": { "enabled": true },
+      "github": { "enabled": true },
+      "docker-sandbox": { "enabled": true },
+      "debug-pro": { "enabled": true },
+      "mcp-builder": { "enabled": true },
+      "pr-reviewer": { "enabled": true },
+      "summarize": { "enabled": true }
+    }
+  },
+  "plugins": {
+    "entries": {
+      "openmemory": {
+        "enabled": true,
+        "config": {
+          "apiUrl": "http://openmemory-api:8765",
+          "userId": "steven",
+          "autoRecall": true,
+          "autoCapture": true,
+          "maxRecallResults": 5,
+          "debug": false
+        }
+      }
+    }
+  },
+  "bindings": [
+    {
+      "agentId": "main",
+      "match": {
+        "channel": "webchat"
+      }
+    },
+    {
+      "agentId": "coding",
+      "match": {
+        "channel": "webchat",
+        "peer": {
+          "kind": "dm",
+          "id": "coding"
+        }
+      }
+    }
+  ]
+}
